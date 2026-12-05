@@ -41,13 +41,14 @@ a{color:#1D1D1B}a:hover{color:#245E55}
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--pad-b:max(12px,var(--sab));--pad-b-lg:max(20px,calc(var(--sab) + 8px));--tabbar-h:calc(62px + var(--pad-b));--app-h:100vh}
 @supports (height:100dvh){:root{--app-h:100dvh}}
-html,body{height:100%;min-height:-webkit-fill-available;margin:0;background:#2E2E2C;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{height:100%;margin:0;background:#2E2E2C;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 #app{position:fixed;left:0;right:0;top:0;bottom:0;margin:0 auto;max-width:480px;overflow:hidden;background:#2E2E2C;color:#EAE4DA;font-family:Inter,system-ui,sans-serif}
 .noscroll{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 button,.rb{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .composer-foot{background:#3A3936;height:var(--sab)}
 #focus-proxy{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none}
+@media (display-mode: standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
 @media (min-width:481px){body{background:#151514}#app{box-shadow:0 0 0 1px #3A3936}}
 </style>
 </head>
@@ -925,42 +926,20 @@ dcMount(Component, document.getElementById('app'));
 
 </script>
 <script>
-// Size the app to the real screen. In an iOS home-screen app with a translucent status bar,
-// 100vh and bottom:0 stop short by the status bar height, leaving a band at the bottom.
-// Also keep the app inside the visible area when the on-screen keyboard is up.
+// Keep the app inside the visible area when the on-screen keyboard is up (iOS Safari doesn't resize the page).
+// Full-screen height in home-screen mode is handled in CSS (see the display-mode: standalone rule).
 (function () {
-  var app = document.getElementById('app');
-  if (!app) return;
-  var vv = window.visualViewport;
-  var standalone = window.navigator.standalone === true ||
-    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-  function fullHeight() {
-    var h = window.innerHeight;
-    if (standalone && window.screen) {
-      var portrait = window.innerHeight >= window.innerWidth;
-      var sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-      if (sh > h && sh - h < 120) h = sh;
-    }
-    return h;
-  }
+  var vv = window.visualViewport, app = document.getElementById('app');
+  if (!vv || !app) return;
   function fit() {
-    var full = fullHeight();
-    var kbUp = vv && (window.innerHeight - vv.height > 120);
-    if (kbUp) {
-      app.style.height = vv.height + 'px';
-      app.style.top = vv.offsetTop + 'px';
-      app.style.bottom = 'auto';
-    } else {
-      app.style.height = full + 'px';
-      app.style.top = '0px';
-      app.style.bottom = 'auto';
-      window.scrollTo(0, 0);
-    }
+    var kbUp = window.innerHeight - vv.height > 120;
+    app.style.height = kbUp ? vv.height + 'px' : '';
+    app.style.top = kbUp ? vv.offsetTop + 'px' : '';
+    app.style.bottom = kbUp ? 'auto' : '';
+    if (!kbUp) window.scrollTo(0, 0);
   }
-  fit();
-  window.addEventListener('resize', fit);
-  window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
-  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  vv.addEventListener('resize', fit);
+  vv.addEventListener('scroll', fit);
 })();
 </script>
 </body>
