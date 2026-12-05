@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#2E2E2C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AOTI 2027">
+<meta name="format-detection" content="telephone=no">
+<title>AOTI 2027 · Agenda</title>
+<link rel="apple-touch-icon" href="images/hero-art.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Public+Sans:wght@400;600;700;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#1D1D1B}a:hover{color:#245E55}
+.rb{all:unset;box-sizing:border-box;cursor:pointer;display:block}
+.rb:focus-visible{outline:2px solid #EAC119;outline-offset:2px}
+.noscroll::-webkit-scrollbar{display:none}
+.noscroll{scrollbar-width:none}
+.press{transition:transform .12s ease}
+.press:active{transform:scale(.985)}
+@keyframes slideIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+.slidein{animation:slideIn .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes joinPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,0.5)}70%{box-shadow:0 0 0 14px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.joinpulse{animation:joinPulse 2.2s ease-out infinite}
+.sheetup{animation:sheetUp .36s cubic-bezier(.22,1,.36,1) both}
+#disc-input::placeholder{color:#B9B4AA}
+@keyframes newPost{0%{opacity:0;transform:translateY(-8px);background:rgba(234,228,218,0.14)}30%{opacity:1;transform:none;background:rgba(234,228,218,0.14)}100%{background:rgba(234,228,218,0)}}
+.newpost{animation:newPost 1.6s cubic-bezier(.22,1,.36,1) both}
+@keyframes newThread{0%{opacity:0;transform:translateY(-10px);box-shadow:0 0 0 2px rgba(234,228,218,0.6)}30%{opacity:1;transform:none;box-shadow:0 0 0 2px rgba(234,228,218,0.6)}100%{box-shadow:0 0 0 2px rgba(234,228,218,0)}}
+.newthread{animation:newThread 1.6s cubic-bezier(.22,1,.36,1)}
+@keyframes heartPop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.heartpop{animation:heartPop .38s cubic-bezier(.22,1,.36,1);transform-origin:center}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--pad-b:max(12px,var(--sab));--pad-b-lg:max(20px,calc(var(--sab) + 8px));--tabbar-h:calc(62px + var(--pad-b));--app-h:100vh}
+@supports (height:100dvh){:root{--app-h:100dvh}}
+html,body{height:100%;margin:0;background:#1D1D1B;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+#app{position:fixed;left:0;right:0;top:0;height:var(--app-h);margin:0 auto;max-width:480px;overflow:hidden;background:#2E2E2C;color:#EAE4DA;font-family:Inter,system-ui,sans-serif}
+.noscroll{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+button,.rb{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.composer-foot{background:#3A3936;height:var(--sab)}
+#focus-proxy{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none}
+@media (min-width:481px){body{background:#151514}#app{box-shadow:0 0 0 1px #3A3936}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input id="focus-proxy" type="text" tabindex="-1" aria-hidden="true">
+<template id="dc-template">
+
+  <!-- ===== Layer 1: schedule (slides left when details open) ===== -->
+  <div style="position: absolute; inset: 0; transition: transform .42s cubic-bezier(.22,1,.36,1); {{ agendaLayer }}">
+  <div id="scroller" class="noscroll" style="position: absolute; top: 0; left: 0; right: 0; bottom: var(--tabbar-h); overflow-y: auto">
+  <!-- ===================== AGENDA · TITLE FIRST ===================== -->
+  <sc-if value="{{ showAgenda }}" hint-placeholder-val="{{ true }}">
+    <div style="padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px 32px; display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 0 9px">
+        <div style="display: flex; flex-direction: column; align-items: flex-start">
+          <p style="margin: 0 0 8px; font-family: Archivo, sans-serif; font-size: 14px; line-height: 17px; font-weight: 700; letter-spacing: 0.02em; color: #9C988F">ARCHIVES OF THE IMPOSSIBLE</p>
+          <h1 style="margin: 0; display: flex; flex-direction: column; align-items: flex-start; font-family: Archivo, sans-serif">
+            <span style="background: #000; color: #EAE4DA; padding: 6px 8px 2px; font-size: 50px; line-height: 1; font-weight: 600; letter-spacing: -0.01em">AOTI 2027</span>
+            <span style="background: #000; color: #EAC119; padding: 6px 8px 10px; font-size: 14px; line-height: 1; font-weight: 700; letter-spacing: 0.02em">ART &amp; THE IMPOSSIBLE</span>
+          </h1>
+        </div>
+        <span style="width: 48px; height: 48px; border-radius: 50%; background: #9ED6DF; color: #1D1D1B; display: flex; align-items: center; justify-content: center; font-family: Archivo, sans-serif; font-weight: 800; font-size: 16px; margin-top: 30px" aria-label="Profile">RO</span>
+      </div>
+      <div style="display: flex; gap: 8px; padding: 22px 9px 22px" role="tablist" aria-label="Day">
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="3">
+          <button class="rb press" role="tab" aria-selected="{{ d.active }}" onClick="{{ d.pick }}" style="height: 38px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; font-family: Archivo, sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.04em; {{ d.style }}">{{ d.long }}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-direction: column">
+        <sc-for list="{{ sessions }}" as="s" hint-placeholder-count="5">
+          <div id="card-{{ s.id }}" style="position: relative; border-radius: 18px; transition: margin-top .46s cubic-bezier(.22,1,.36,1); {{ s.cardStyle }}">
+            <button class="rb" onClick="{{ s.toggle }}" aria-expanded="{{ s.open }}" style="width: 100%; padding: 18px 20px 0; display: flex; flex-direction: column; gap: 14px; font-family: 'Public Sans', sans-serif">
+              <span style="display: flex; flex-direction: column; gap: 8px">
+                <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em">
+                  <span>{{ s.time }}</span>
+                  <span style="width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.6" aria-hidden="true"></span>
+                  <span style="opacity: 0.85">{{ s.dayName }}</span>
+                </span>
+                <span style="font-size: 28px; font-weight: 700; line-height: 1.08; letter-spacing: -0.015em">{{ s.title }}</span>
+                <sc-if value="{{ s.isPanel }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 13px; font-weight: 600; line-height: 1.3; opacity: 0.85">{{ s.speaker }}</span>
+                </sc-if>
+              </span>
+              <span style="display: flex; align-items: center; gap: 10px">
+                <span style="display: flex; align-items: center">
+                  <sc-for list="{{ s.avatars }}" as="av" hint-placeholder-count="1">
+                    <img src="{{ av.src }}" alt="" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; display: block; box-sizing: border-box; {{ av.style }}">
+                  </sc-for>
+                  <sc-if value="{{ s.hasMore }}" hint-placeholder-val="{{ false }}">
+                    <span style="height: 48px; min-width: 48px; padding: 0 8px; margin-left: -12px; border-radius: 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; {{ s.moreStyle }}">+{{ s.more }}</span>
+                  </sc-if>
+                </span>
+                <sc-if value="{{ s.isSingle }}" hint-placeholder-val="{{ true }}">
+                  <span style="font-size: 13px; font-weight: 600; line-height: 1.3; opacity: 0.85">{{ s.speaker }}</span>
+                </sc-if>
+              </span>
+            </button>
+            <div style="display: grid; {{ s.dWrap }}">
+            <div style="min-height: 0; overflow: hidden">
+            <div style="padding: 14px 20px 0; display: flex; flex-direction: column; gap: 14px; font-family: 'Public Sans', sans-serif; {{ s.dInner }}">
+              <p style="margin: 0; font-size: 13px; line-height: 1.45; padding-top: 14px; {{ s.rule }}; {{ s.dStep1 }}">{{ s.desc }}</p>
+              <div style="display: flex; flex-direction: column; gap: 14px; padding-bottom: 2px; {{ s.dStep2 }}">
+                <span style="display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; font-weight: 700">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+                  {{ s.room }}
+                </span>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                  <button class="rb press" onClick="{{ s.seeMap }}" style="height: 46px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Public Sans', sans-serif; font-weight: 900; font-size: 14px; color: inherit; box-shadow: inset 0 0 0 1px currentColor">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"></path></svg>
+                    Map
+                  </button>
+                  <button class="rb press" onClick="{{ s.openDetails }}" style="height: 46px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Public Sans', sans-serif; font-weight: 900; font-size: 14px; {{ s.btnStyle }}">
+                    Details
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            </div>
+            </div>
+            <div style="transition: height .46s cubic-bezier(.22,1,.36,1); {{ s.pad }}"></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ===================== Placeholder tabs ===================== -->
+  <sc-if value="{{ showPlaceholder }}" hint-placeholder-val="{{ false }}">
+    <div style="padding: 64px 20px 32px; display: flex; flex-direction: column; gap: 18px">
+      <h1 style="margin: 0; font-family: Archivo, sans-serif; font-weight: 800; font-stretch: 80%; font-size: 40px; line-height: 1; text-transform: uppercase">{{ tabName }}</h1>
+      <div style="height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; background: repeating-linear-gradient(135deg,#3A3936 0 10px,#333230 10px 20px); color: #EAE4DA">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 17l-5-5-9 8"></path></svg>
+        <span style="font-family: Archivo, sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase">{{ tabName }} screen placeholder</span>
+        <span style="font-size: 12px; opacity: 0.8">We'll design this next</span>
+      </div>
+    </div>
+  </sc-if>
+  </div>
+
+  <!-- Tab bar (schedule level only) -->
+  <nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: var(--tabbar-h); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 8px var(--pad-b); box-sizing: border-box; background: #1D1D1B; border-top: 1px solid #3A3936">
+    <button class="rb" onClick="{{ tabs.agenda.go }}" aria-current="{{ tabs.agenda.current }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; {{ tabs.agenda.style }}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
+      Agenda
+    </button>
+    <button class="rb" onClick="{{ tabs.speakers.go }}" aria-current="{{ tabs.speakers.current }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; {{ tabs.speakers.style }}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
+      Speakers
+    </button>
+    <button class="rb" onClick="{{ tabs.map.go }}" aria-current="{{ tabs.map.current }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; {{ tabs.map.style }}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+      Map
+    </button>
+    <button class="rb" onClick="{{ tabs.saved.go }}" aria-current="{{ tabs.saved.current }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; {{ tabs.saved.style }}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>
+      My Schedule
+    </button>
+  </nav>
+  </div>
+  <div style="position: absolute; inset: 0; background: #000; pointer-events: none; transition: opacity .42s ease; {{ dimStyle }}" aria-hidden="true"></div>
+
+  <!-- ===== Layer 2: session details (slides in from the right) ===== -->
+  <div style="position: absolute; inset: 0; background: #2E2E2C; transition: transform .42s cubic-bezier(.22,1,.36,1), visibility 0s linear {{ detailDelay }}; {{ detailLayer }}">
+  <div id="dscroller" class="noscroll" style="position: absolute; inset: 0; overflow-y: auto">
+  <!-- ===================== SESSION DETAILS ===================== -->
+  <sc-if value="{{ hasDetail }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; font-family: 'Public Sans', sans-serif">
+      <!-- Hero: full photo; colour comes in on the info card that overlaps it -->
+      <div>
+        <div style="position: relative; height: 400px; overflow: hidden; background: #1D1D1B">
+          <img src="{{ d.hero }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block">
+          <span style="position: absolute; left: 0; right: 0; top: 0; height: 140px; background: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0))" aria-hidden="true"></span>
+          <div style="position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 16px; right: 16px; display: flex; justify-content: space-between">
+            <button class="rb press" onClick="{{ goBack }}" aria-label="Back to schedule" style="width: 44px; height: 44px; border-radius: 50%; background: #1D1D1B; color: #EAE4DA; display: flex; align-items: center; justify-content: center">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+            </button>
+          </div>
+          <button class="rb press" onClick="{{ playTrailer }}" style="position: absolute; left: 20px; bottom: 44px; height: 40px; padding: 0 16px 0 12px; border-radius: 999px; background: #1D1D1B; color: #EAE4DA; display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 13px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>
+            Watch trailer
+          </button>
+        </div>
+        <div style="position: relative; margin-top: -24px; border-radius: 18px 18px 0 0; padding: 22px 20px 24px; display: flex; flex-direction: column; gap: 14px; {{ d.cardStyle }}">
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em">
+            <span>{{ d.timeLabel }}</span>
+            <span style="width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.6" aria-hidden="true"></span>
+            <span>{{ d.dayName }}</span>
+          </span>
+          <h1 style="margin: 0; font-size: 34px; font-weight: 700; line-height: 1.04; letter-spacing: -0.02em">{{ d.title }}</h1>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-top: 14px; {{ d.rule }}">
+            <div style="display: flex; flex-direction: column; gap: 4px; width: 194px">
+              <span style="display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+                {{ d.room }}*
+              </span>
+              <p style="margin: 0; font-size: 11px; line-height: 1.5">*Location is assigned based on your ticket type. Please report only to this location for this session.</p>
+            </div>
+            <button class="rb press" onClick="{{ seeMap }}" style="height: 40px; padding: 0 18px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 900; font-size: 14px; {{ d.btnStyle }}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"></path></svg>
+              Map
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- About -->
+      <section style="padding: 28px 20px 8px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-family: Archivo, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; color: #9C988F">ABOUT THIS SESSION</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; font-weight: 600">{{ d.desc }}</p>
+        <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #CFC9BE">Longer description goes here. A few paragraphs can expand on the questions the session takes up, the material it draws on, and what attendees should come away with. Sample copy until the programme is final.</p>
+      </section>
+
+      <!-- Speakers -->
+      <section style="padding: 28px 20px 8px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h2 style="margin: 0; font-family: Archivo, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; color: #9C988F">{{ d.speakerHeading }}</h2>
+          <sc-if value="{{ d.isPanel }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #B9B4AA">Tap a speaker to read their bio.</p></sc-if>
+        </div>
+        <sc-if value="{{ d.isSingle }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; align-items: center; gap: 14px">
+              <img src="{{ d.lead.photo }}" alt="" style="width: 88px; height: 88px; border-radius: 50%; object-fit: cover; display: block; background: #3F3E3B; {{ d.photoRing }}">
+              <span style="display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 20px; font-weight: 700; line-height: 1.15">{{ d.lead.name }}</span>
+                <span style="font-size: 13px; font-weight: 600; color: #B9B4AA">{{ d.lead.role }}</span>
+              </span>
+            </div>
+            <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #CFC9BE">{{ d.lead.bio }}</p>
+            <button class="rb press" onClick="{{ d.lead.open }}" style="align-self: flex-start; height: 44px; padding: 0 18px; border-radius: 999px; display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; box-shadow: inset 0 0 0 1px #EAE4DA">
+              Full bio
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            </button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ d.isPanel }}" hint-placeholder-val="{{ false }}">
+          <div class="noscroll" style="display: flex; gap: 12px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px">
+            <sc-for list="{{ d.speakers }}" as="sp" hint-placeholder-count="4">
+              <button class="rb press" onClick="{{ sp.open }}" style="width: 104px; flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left">
+                <img src="{{ sp.photo }}" alt="" style="width: 104px; height: 104px; border-radius: 50%; object-fit: cover; display: block; background: #3F3E3B">
+                <span style="font-size: 13px; font-weight: 700; line-height: 1.25">{{ sp.name }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </section>
+
+      <!-- Recommendations -->
+      <section style="padding: 28px 0 132px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; padding: 0 20px; font-family: Archivo, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; color: #9C988F">RECOMMENDED BY THE SPEAKERS</h2>
+        <div class="noscroll" style="display: flex; gap: 12px; overflow-x: auto; padding: 0 20px 4px">
+          <sc-for list="{{ d.recs }}" as="r" hint-placeholder-count="4">
+            <a href="#" onClick="{{ r.open }}" style="width: 124px; flex: none; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: #EAE4DA">
+              <span style="position: relative; width: 124px; height: 172px; box-sizing: border-box; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 12px; {{ r.cover }}">
+                <span style="font-size: 10px; font-weight: 900; letter-spacing: 0.1em">{{ r.typeUpper }}</span>
+                <span style="font-family: Archivo, sans-serif; font-size: 17px; line-height: 1.02; font-weight: 800; font-stretch: 85%">{{ r.title }}</span>
+                <span style="font-size: 10px; font-weight: 700; opacity: 0.8">{{ r.by }}</span>
+                <span style="position: absolute; top: 0; bottom: 0; left: 0; width: 6px; {{ r.spine }}" aria-hidden="true"></span>
+                <sc-if value="{{ r.hasImg }}" hint-placeholder-val="{{ false }}">
+                  <img src="{{ r.img }}" alt="{{ r.alt }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block">
+                </sc-if>
+              </span>
+              <span style="font-size: 12px; font-weight: 600; line-height: 1.3; color: #B9B4AA">{{ r.meta }}</span>
+            </a>
+          </sc-for>
+        </div>
+      </section>
+
+    </div>
+  </sc-if>
+  </div>
+
+  <!-- Sticky: join the discussion (details page only) -->
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px var(--pad-b-lg); background: linear-gradient(180deg, rgba(46,46,44,0), #2E2E2C 45%); font-family: 'Public Sans', sans-serif">
+      <button class="rb press joinpulse" onClick="{{ joinDiscussion }}" style="width: 100%; height: 60px; border-radius: 999px; background: #FFFFFF; color: #1D1D1B; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 900; font-size: 16px">
+        Join the discussion
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </button>
+    </div>
+    <div style="position: absolute; inset: 0; background: #000; pointer-events: none; transition: opacity .42s ease; {{ detailDim }}" aria-hidden="true"></div>
+  </div>
+
+  <!-- ===== Layer 3: discussion (pushes in from the right, over details) ===== -->
+  <div style="position: absolute; inset: 0; background: #2E2E2C; font-family: 'Public Sans', sans-serif; transition: transform .42s cubic-bezier(.22,1,.36,1), visibility 0s linear {{ discDelay }}; {{ discLayer }}">
+  <div id="cscroller" class="noscroll" style="position: absolute; inset: 0; overflow-y: auto">
+    <div style="display: flex; flex-direction: column; padding-bottom: 120px">
+      <!-- Top: full-width session colour, scrolls with the page -->
+      <header style="padding: calc(env(safe-area-inset-top, 0px) + 14px) 20px 22px; display: flex; flex-direction: column; gap: 14px; {{ d.cardStyle }}">
+        <button class="rb press" onClick="{{ discBack }}" aria-label="Back to session details" style="width: 44px; height: 44px; border-radius: 50%; background: #1D1D1B; color: #EAE4DA; display: flex; align-items: center; justify-content: center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+        </button>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em">DISCUSSION</span>
+          <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.08; letter-spacing: -0.015em">{{ d.title }}</h1>
+          <span style="font-size: 13px; font-weight: 600">{{ disc.countLabel }}</span>
+        </div>
+      </header>
+
+      <!-- Threads: each new topic starts a card, a step lighter than the page -->
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 12px 10px 0">
+        <sc-for list="{{ disc.threads }}" as="t" hint-placeholder-count="4">
+          <section id="th-{{ t.id }}" class="{{ t.cls }}" style="border-radius: 18px; background: #3A3936; padding: 6px 0 4px">
+            <sc-for list="{{ t.rows }}" as="r" hint-placeholder-count="2">
+              <article id="cm-{{ r.id }}" class="{{ r.cls }}" style="position: relative; padding-right: 16px; {{ r.rowStyle }}">
+                <sc-for list="{{ r.guides }}" as="g" hint-placeholder-count="0">
+                  <span style="position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(234,228,218,0.4); {{ g.style }}" aria-hidden="true"></span>
+                </sc-for>
+                <button class="rb" onClick="{{ r.toggle }}" aria-expanded="{{ r.expanded }}" style="min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #B9B4AA">
+                  <span style="width: 32px; height: 32px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: Archivo, sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 0.02em; overflow: hidden; {{ r.avStyle }}" aria-label="{{ r.avLabel }}"><sc-if value="{{ r.av.l0 }}" hint-placeholder-val="{{ false }}"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ r.av.rot }}"><rect width="40" height="40" fill="{{ r.av.bg }}"></rect><circle cx="20" cy="40" r="18" fill="{{ r.av.a }}"></circle><circle cx="20" cy="40" r="10" fill="{{ r.av.b }}"></circle><circle cx="29" cy="12" r="4" fill="{{ r.av.c }}"></circle></g></svg></sc-if><sc-if value="{{ r.av.l1 }}" hint-placeholder-val="{{ false }}"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ r.av.rot }}"><rect width="40" height="40" fill="{{ r.av.bg }}"></rect><path d="M0 0 H22 A22 22 0 0 1 0 22Z" fill="{{ r.av.a }}"></path><rect x="22" y="22" width="18" height="18" fill="{{ r.av.b }}"></rect><circle cx="31" cy="31" r="6" fill="{{ r.av.c }}"></circle></g></svg></sc-if><sc-if value="{{ r.av.l2 }}" hint-placeholder-val="{{ false }}"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ r.av.rot }}"><rect width="40" height="40" fill="{{ r.av.bg }}"></rect><circle cx="20" cy="20" r="10" fill="{{ r.av.a }}"></circle><ellipse cx="20" cy="20" rx="17" ry="5" fill="none" stroke="{{ r.av.b }}" stroke-width="2.5" transform="rotate(-20 20 20)"></ellipse><path d="M10.5 18 A10 10 0 0 1 29.5 18" fill="{{ r.av.a }}"></path><circle cx="8" cy="8" r="1.6" fill="{{ r.av.c }}"></circle><circle cx="33" cy="33" r="1.2" fill="{{ r.av.c }}"></circle></g></svg></sc-if><sc-if value="{{ r.av.l3 }}" hint-placeholder-val="{{ false }}"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ r.av.rot }}"><rect width="40" height="40" fill="{{ r.av.bg }}"></rect><circle cx="21" cy="19" r="12" fill="{{ r.av.a }}"></circle><circle cx="27" cy="15" r="10" fill="{{ r.av.bg }}"></circle><path d="M30 26 L31.5 30.5 L36 32 L31.5 33.5 L30 38 L28.5 33.5 L24 32 L28.5 30.5Z" fill="{{ r.av.b }}"></path></g></svg></sc-if><sc-if value="{{ r.av.l4 }}" hint-placeholder-val="{{ false }}"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ r.av.rot }}"><rect width="40" height="40" fill="{{ r.av.bg }}"></rect><pattern id="{{ r.av.pid }}" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="{{ r.av.c }}"></circle></pattern><rect width="40" height="40" fill="{{ r.av.dots }}"></rect><path d="M0 40 L20 6 L40 40Z" fill="{{ r.av.a }}"></path><circle cx="20" cy="28" r="6" fill="{{ r.av.b }}"></circle></g></svg></sc-if><sc-if value="{{ r.av.l5 }}" hint-placeholder-val="{{ false }}"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ r.av.rot }}"><rect width="40" height="40" fill="{{ r.av.bg }}"></rect><rect x="0" y="0" width="20" height="40" fill="{{ r.av.a }}"></rect><path d="M20 8 A12 12 0 0 1 20 32Z" fill="{{ r.av.b }}"></path><path d="M20 8 A12 12 0 0 0 20 32Z" fill="{{ r.av.c }}"></path><path d="M8 4 L9 7 L12 8 L9 9 L8 12 L7 9 L4 8 L7 7Z" fill="{{ r.av.bg }}"></path></g></svg></sc-if><sc-if value="{{ r.notAnon }}" hint-placeholder-val="{{ true }}">{{ r.ini }}</sc-if></span>
+                  <sc-if value="{{ r.speaker }}" hint-placeholder-val="{{ false }}">
+                    <span style="height: 22px; padding: 0 10px; border-radius: 999px; box-sizing: border-box; display: flex; align-items: center; font-family: Archivo, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; background: #EAE4DA; color: #1D1D1B">SPEAKER</span>
+                  </sc-if>
+                  <sc-if value="{{ r.isAnon }}" hint-placeholder-val="{{ false }}"><span style="color: #EAE4DA; font-weight: 700">{{ r.anonName }}</span></sc-if>
+                  <span>{{ r.ago }}</span>
+                  <sc-if value="{{ r.collapsed }}" hint-placeholder-val="{{ false }}">
+                    <span style="color: #CFC9BE">· {{ r.hiddenLabel }}</span>
+                  </sc-if>
+                </button>
+                <sc-if value="{{ r.open }}" hint-placeholder-val="{{ true }}">
+                  <p style="margin: 2px 0 0; font-size: 15px; line-height: 1.5; color: #EAE4DA; white-space: pre-line">{{ r.text }}</p>
+                  <div style="display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-right: -8px">
+                    <button class="rb press" onClick="{{ r.heart }}" aria-pressed="{{ r.hearted }}" aria-label="Heart, {{ r.hearts }}" style="height: 38px; padding: 0 8px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; {{ r.heartStyle }}">
+                      <svg class="{{ r.heartCls }}" width="20" height="20" viewBox="0 0 24 24" fill="{{ r.heartFill }}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"></path></svg>
+                      {{ r.hearts }}
+                    </button>
+                    <button class="rb press" onClick="{{ r.reply }}" style="height: 38px; padding: 0 8px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #CFC9BE">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+                      Reply
+                    </button>
+                  </div>
+                </sc-if>
+              </article>
+            </sc-for>
+          </section>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start a new thread (sticky) -->
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px var(--pad-b-lg); background: linear-gradient(180deg, rgba(46,46,44,0), #2E2E2C 40%)">
+    <button class="rb press" onClick="{{ disc.newThread }}" style="width: 100%; height: 52px; border-radius: 999px; background: #FFFFFF; color: #1D1D1B; display: flex; align-items: center; gap: 12px; padding: 0 20px; font-size: 16px; font-weight: 700">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      Start a new thread
+    </button>
+  </div>
+
+  <!-- Composer: sheet + keyboard slide up together -->
+  <div style="position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column; justify-content: flex-end; transition: visibility 0s linear {{ disc.cDelay }}; {{ disc.cWrap }}">
+    <button class="rb" onClick="{{ disc.close }}" aria-label="Close composer" style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); transition: opacity .3s ease; {{ disc.cDim }}"></button>
+    <div style="position: relative; display: flex; flex-direction: column; transition: transform .38s cubic-bezier(.22,1,.36,1); {{ disc.cMove }}">
+      <div role="dialog" aria-label="{{ disc.dialogLabel }}" style="background: #3A3936; color: #EAE4DA; border-radius: 22px 22px 0 0; padding: 10px 16px 12px; display: flex; flex-direction: column; gap: 10px">
+        <span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #EAE4DA; opacity: 0.35" aria-hidden="true"></span>
+        <div style="display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: 13px; font-weight: 600; color: #CFC9BE">
+          <span style="flex: none">{{ disc.contextLead }}</span>
+          <sc-if value="{{ disc.replying }}" hint-placeholder-val="{{ false }}">
+            <span style="width: 24px; height: 24px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: Archivo, sans-serif; font-weight: 800; font-size: 9px; overflow: hidden; {{ disc.replyAv }}"><sc-if value="{{ disc.replyAvatar.l0 }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ disc.replyAvatar.rot }}"><rect width="40" height="40" fill="{{ disc.replyAvatar.bg }}"></rect><circle cx="20" cy="40" r="18" fill="{{ disc.replyAvatar.a }}"></circle><circle cx="20" cy="40" r="10" fill="{{ disc.replyAvatar.b }}"></circle><circle cx="29" cy="12" r="4" fill="{{ disc.replyAvatar.c }}"></circle></g></svg></sc-if><sc-if value="{{ disc.replyAvatar.l1 }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ disc.replyAvatar.rot }}"><rect width="40" height="40" fill="{{ disc.replyAvatar.bg }}"></rect><path d="M0 0 H22 A22 22 0 0 1 0 22Z" fill="{{ disc.replyAvatar.a }}"></path><rect x="22" y="22" width="18" height="18" fill="{{ disc.replyAvatar.b }}"></rect><circle cx="31" cy="31" r="6" fill="{{ disc.replyAvatar.c }}"></circle></g></svg></sc-if><sc-if value="{{ disc.replyAvatar.l2 }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ disc.replyAvatar.rot }}"><rect width="40" height="40" fill="{{ disc.replyAvatar.bg }}"></rect><circle cx="20" cy="20" r="10" fill="{{ disc.replyAvatar.a }}"></circle><ellipse cx="20" cy="20" rx="17" ry="5" fill="none" stroke="{{ disc.replyAvatar.b }}" stroke-width="2.5" transform="rotate(-20 20 20)"></ellipse><path d="M10.5 18 A10 10 0 0 1 29.5 18" fill="{{ disc.replyAvatar.a }}"></path><circle cx="8" cy="8" r="1.6" fill="{{ disc.replyAvatar.c }}"></circle><circle cx="33" cy="33" r="1.2" fill="{{ disc.replyAvatar.c }}"></circle></g></svg></sc-if><sc-if value="{{ disc.replyAvatar.l3 }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ disc.replyAvatar.rot }}"><rect width="40" height="40" fill="{{ disc.replyAvatar.bg }}"></rect><circle cx="21" cy="19" r="12" fill="{{ disc.replyAvatar.a }}"></circle><circle cx="27" cy="15" r="10" fill="{{ disc.replyAvatar.bg }}"></circle><path d="M30 26 L31.5 30.5 L36 32 L31.5 33.5 L30 38 L28.5 33.5 L24 32 L28.5 30.5Z" fill="{{ disc.replyAvatar.b }}"></path></g></svg></sc-if><sc-if value="{{ disc.replyAvatar.l4 }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ disc.replyAvatar.rot }}"><rect width="40" height="40" fill="{{ disc.replyAvatar.bg }}"></rect><pattern id="{{ disc.replyAvatar.pid }}" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="{{ disc.replyAvatar.c }}"></circle></pattern><rect width="40" height="40" fill="{{ disc.replyAvatar.dots }}"></rect><path d="M0 40 L20 6 L40 40Z" fill="{{ disc.replyAvatar.a }}"></path><circle cx="20" cy="28" r="6" fill="{{ disc.replyAvatar.b }}"></circle></g></svg></sc-if><sc-if value="{{ disc.replyAvatar.l5 }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ disc.replyAvatar.rot }}"><rect width="40" height="40" fill="{{ disc.replyAvatar.bg }}"></rect><rect x="0" y="0" width="20" height="40" fill="{{ disc.replyAvatar.a }}"></rect><path d="M20 8 A12 12 0 0 1 20 32Z" fill="{{ disc.replyAvatar.b }}"></path><path d="M20 8 A12 12 0 0 0 20 32Z" fill="{{ disc.replyAvatar.c }}"></path><path d="M8 4 L9 7 L12 8 L9 9 L8 12 L7 9 L4 8 L7 7Z" fill="{{ disc.replyAvatar.bg }}"></path></g></svg></sc-if><sc-if value="{{ disc.replyNamed }}" hint-placeholder-val="{{ true }}">{{ disc.replyIni }}</sc-if></span>
+          </sc-if>
+          <strong style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #EAE4DA; font-weight: 700">{{ disc.contextText }}</strong>
+        </div>
+        <label for="disc-input" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ disc.dialogLabel }}</label>
+        <textarea id="disc-input" rows="2" value="{{ disc.draft }}" onInput="{{ disc.onDraft }}" placeholder="{{ disc.placeholder }}" style="width: 100%; box-sizing: border-box; border: 0; outline: none; resize: none; background: transparent; color: #EAE4DA; font-family: 'Public Sans', sans-serif; font-size: 16px; line-height: 1.45; padding: 2px 0; caret-color: #EAC119"></textarea>
+        <button class="rb press" role="checkbox" aria-checked="{{ disc.anonChecked }}" onClick="{{ disc.toggleAnon }}" style="align-self: flex-start; min-height: 38px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: #EAE4DA">
+          <span style="width: 22px; height: 22px; flex: none; box-sizing: border-box; border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: background .15s ease; {{ disc.anonBox }}">
+            <sc-if value="{{ disc.anon }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1D1D1B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+          </span>
+          Post anonymously
+          <sc-if value="{{ disc.anon }}" hint-placeholder-val="{{ false }}">
+            <span style="width: 24px; height: 24px; border-radius: 50%; overflow: hidden; display: flex"><span style="display: contents"><sc-if value="{{ disc.myAvatar.l0 }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ disc.myAvatar.rot }}"><rect width="40" height="40" fill="{{ disc.myAvatar.bg }}"></rect><circle cx="20" cy="40" r="18" fill="{{ disc.myAvatar.a }}"></circle><circle cx="20" cy="40" r="10" fill="{{ disc.myAvatar.b }}"></circle><circle cx="29" cy="12" r="4" fill="{{ disc.myAvatar.c }}"></circle></g></svg></sc-if><sc-if value="{{ disc.myAvatar.l1 }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ disc.myAvatar.rot }}"><rect width="40" height="40" fill="{{ disc.myAvatar.bg }}"></rect><path d="M0 0 H22 A22 22 0 0 1 0 22Z" fill="{{ disc.myAvatar.a }}"></path><rect x="22" y="22" width="18" height="18" fill="{{ disc.myAvatar.b }}"></rect><circle cx="31" cy="31" r="6" fill="{{ disc.myAvatar.c }}"></circle></g></svg></sc-if><sc-if value="{{ disc.myAvatar.l2 }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ disc.myAvatar.rot }}"><rect width="40" height="40" fill="{{ disc.myAvatar.bg }}"></rect><circle cx="20" cy="20" r="10" fill="{{ disc.myAvatar.a }}"></circle><ellipse cx="20" cy="20" rx="17" ry="5" fill="none" stroke="{{ disc.myAvatar.b }}" stroke-width="2.5" transform="rotate(-20 20 20)"></ellipse><path d="M10.5 18 A10 10 0 0 1 29.5 18" fill="{{ disc.myAvatar.a }}"></path><circle cx="8" cy="8" r="1.6" fill="{{ disc.myAvatar.c }}"></circle><circle cx="33" cy="33" r="1.2" fill="{{ disc.myAvatar.c }}"></circle></g></svg></sc-if><sc-if value="{{ disc.myAvatar.l3 }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ disc.myAvatar.rot }}"><rect width="40" height="40" fill="{{ disc.myAvatar.bg }}"></rect><circle cx="21" cy="19" r="12" fill="{{ disc.myAvatar.a }}"></circle><circle cx="27" cy="15" r="10" fill="{{ disc.myAvatar.bg }}"></circle><path d="M30 26 L31.5 30.5 L36 32 L31.5 33.5 L30 38 L28.5 33.5 L24 32 L28.5 30.5Z" fill="{{ disc.myAvatar.b }}"></path></g></svg></sc-if><sc-if value="{{ disc.myAvatar.l4 }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ disc.myAvatar.rot }}"><rect width="40" height="40" fill="{{ disc.myAvatar.bg }}"></rect><pattern id="{{ disc.myAvatar.pid }}" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="{{ disc.myAvatar.c }}"></circle></pattern><rect width="40" height="40" fill="{{ disc.myAvatar.dots }}"></rect><path d="M0 40 L20 6 L40 40Z" fill="{{ disc.myAvatar.a }}"></path><circle cx="20" cy="28" r="6" fill="{{ disc.myAvatar.b }}"></circle></g></svg></sc-if><sc-if value="{{ disc.myAvatar.l5 }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true" style="display: block"><g transform="{{ disc.myAvatar.rot }}"><rect width="40" height="40" fill="{{ disc.myAvatar.bg }}"></rect><rect x="0" y="0" width="20" height="40" fill="{{ disc.myAvatar.a }}"></rect><path d="M20 8 A12 12 0 0 1 20 32Z" fill="{{ disc.myAvatar.b }}"></path><path d="M20 8 A12 12 0 0 0 20 32Z" fill="{{ disc.myAvatar.c }}"></path><path d="M8 4 L9 7 L12 8 L9 9 L8 12 L7 9 L4 8 L7 7Z" fill="{{ disc.myAvatar.bg }}"></path></g></svg></sc-if></span></span>
+            <span style="font-weight: 600; color: #B9B4AA">as {{ disc.myAnonName }}</span>
+          </sc-if>
+        </button>
+        <div style="display: flex; align-items: center; gap: 4px; margin-left: -8px">
+          <button class="rb press" onClick="{{ disc.attachPhoto }}" aria-label="Add a photo" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #EAE4DA">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="9" cy="9" r="1.8"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+          </button>
+          <button class="rb press" onClick="{{ disc.attachCamera }}" aria-label="Take a photo" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #EAE4DA">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path><circle cx="12" cy="13.5" r="3.5"></circle></svg>
+          </button>
+          <span style="width: 1px; height: 28px; background: rgba(234,228,218,0.4); margin: 0 6px" aria-hidden="true"></span>
+          <button class="rb press" onClick="{{ disc.textStyle }}" aria-label="Text formatting" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #EAE4DA; font-size: 19px; font-weight: 600">Aa</button>
+          <span style="flex: 1"></span>
+          <span style="width: 1px; height: 28px; background: rgba(234,228,218,0.4); margin-right: 10px" aria-hidden="true"></span>
+          <button class="rb press" onClick="{{ disc.send }}" aria-label="Post" aria-disabled="{{ disc.sendDisabled }}" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background .2s ease, color .2s ease; {{ disc.sendStyle }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4l17 8-17 8 3-8z"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div class="composer-foot" aria-hidden="true"></div>
+    </div>
+  </div>
+  </div>
+
+  <!-- Toast -->
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: calc(var(--tabbar-h) + 14px); padding: 14px 16px; border-radius: 14px; background: #EAE4DA; color: #1D1D1B; font-size: 13px; line-height: 1.4; border: 1.5px solid #1D1D1B">
+      <strong style="font-weight: 700">{{ toastTitle }}</strong> would open here.
+    </div>
+  </sc-if>
+
+  <!-- Speaker bio sheet: always mounted, slides up over the page; header stays put, body scrolls -->
+  <sc-if value="{{ hasDetail }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; top: 0; bottom: 0; left: -1px; right: -1px; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; font-family: 'Public Sans', sans-serif; transition: visibility 0s linear {{ sheetDelay }}; {{ sheetWrap }}">
+      <button class="rb" onClick="{{ closeSheet }}" aria-label="Close bio" style="position: absolute; inset: 0; background: rgba(0,0,0,0.55); transition: opacity .36s ease; {{ sheetDim }}"></button>
+      <div role="dialog" aria-label="Speaker bio" style="position: relative; width: 100%; box-sizing: border-box; margin: 0; max-height: min(680px, calc(100% - env(safe-area-inset-top, 0px) - 40px)); overflow: hidden; border-radius: 28px 28px 0 0; display: flex; flex-direction: column; transition: transform .42s cubic-bezier(.22,1,.36,1); {{ sheet.style }}; {{ sheetMove }}">
+        <div style="flex: none; padding: 12px 20px 16px; display: flex; flex-direction: column; gap: 14px">
+          <span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.35" aria-hidden="true"></span>
+          <div style="display: flex; align-items: center; gap: 14px">
+            <img src="{{ sheet.photo }}" alt="" style="width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; background: #3F3E3B">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 22px; font-weight: 700; line-height: 1.15">{{ sheet.name }}</span>
+              <span style="font-size: 13px; font-weight: 600; opacity: 0.85">{{ sheet.role }}</span>
+            </span>
+            <button class="rb press" onClick="{{ closeSheet }}" aria-label="Close" style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #FFFFFF; color: #1D1D1B; display: flex; align-items: center; justify-content: center; align-self: flex-start">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+          </div>
+        </div>
+        <div id="sheet-body" class="noscroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px var(--pad-b-lg); display: flex; flex-direction: column; gap: 14px">
+          <p style="margin: 0; font-size: 15px; line-height: 1.55; padding-top: 14px; {{ sheet.rule }}">{{ sheet.bio }}</p>
+          <p style="margin: 0; font-size: 14px; line-height: 1.55; opacity: 0.9">A second paragraph can cover their current work, publications and where to follow them. Sample copy.</p>
+          <p style="margin: 0; font-size: 14px; line-height: 1.55; opacity: 0.9">Their research moves between the history of religion, the arts and first-person accounts of anomalous experience. Over two decades they have gathered testimony, images and archival material that rarely makes it into the academic record. Sample copy.</p>
+          <p style="margin: 0; font-size: 14px; line-height: 1.55; opacity: 0.9">They have taught at several universities, curated exhibitions on visionary art, and written for both scholarly journals and general readers. Their recent book looks at how people make pictures of what they cannot explain, and what those pictures do once they leave their makers. Sample copy.</p>
+          <p style="margin: 0; font-size: 14px; line-height: 1.55; opacity: 0.9">At AOTI 2027 they will also lead an informal conversation in the Reading Room on Friday afternoon. Outside their work, they collect old star charts and walk most mornings before sunrise. Sample copy.</p>
+        </div>
+        <sc-if value="{{ sheet.multi }}" hint-placeholder-val="{{ false }}">
+          <div style="flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 20px var(--pad-b-lg); border-top: 1px solid rgba(234,228,218,0.4)">
+            <button class="rb press" onClick="{{ sheet.prev }}" style="flex: 1; height: 46px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 900; font-size: 14px; box-shadow: inset 0 0 0 1px currentColor">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+              Previous
+            </button>
+            <span style="font-size: 13px; font-weight: 700; min-width: 44px; text-align: center">{{ sheet.pos }}</span>
+            <button class="rb press" onClick="{{ sheet.next }}" style="flex: 1; height: 46px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 900; font-size: 14px; background: #FFFFFF; color: #1D1D1B">
+              Next
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            </button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</template>
+<script src="js/preact.min.js"></script>
+<script src="js/dc-lite.js"></script>
+<script>
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tab: 'agenda', day: 'thu', open: null, toast: null, detail: null, sheet: null,
+      saved: {},
+      // Discussion (sample posts; no names, people show as initial circles)
+      disc: false, collapsed: {}, compose: null, draft: '', caps: false, newId: null, seq: 0, anon: false, hearted: {}, popId: null,
+      // Anonymous avatars come from the AnonAvatar generator, seeded per person per thread (userId::threadId).
+      posts: [
+        { id: 'c1', hearts: 24, order: 0, parent: null, who: 'JM', mins: 130, text: 'The part about the hearing testimony made me want to read the transcript itself. Does anyone have a link to the full record, not the summaries?' },
+        { id: 'c1a', hearts: 31, parent: 'c1', who: 'DS', speaker: true, mins: 70, text: 'It is on the committee website. I will ask the organisers to add it to the recommendations on the session page.' },
+        { id: 'c1a1', hearts: 3, parent: 'c1a', who: 'JM', mins: 58, text: 'Thank you! That would help a lot.' },
+        { id: 'c1b', hearts: 9, parent: 'c1', who: 'AK', mins: 64, text: 'Worth reading next to the official historical report. They disagree in interesting places.' },
+        { id: 'c2', hearts: 18, order: 1, parent: null, who: 'LT', mins: 190, text: 'I am an artist, not a researcher. What stays with me is how witnesses describe the light. Has anyone collected drawings from experiencers?' },
+        { id: 'c2a', hearts: 14, parent: 'c2', who: 'PR', mins: 150, text: 'There is a workshop on Friday at 4 called Drawing What You Saw. Seems made for this.' },
+        { id: 'c2a1', hearts: 2, parent: 'c2a', who: 'LT', mins: 140, text: 'Adding it to my schedule now.' },
+        { id: 'c2a2', hearts: 5, parent: 'c2a', who: 'MB', anon: true, mins: 95, text: 'Same. See you there.' },
+        { id: 'c2b', hearts: 7, parent: 'c2', who: 'EN', mins: 120, text: 'The Super Natural has a whole chapter on this. It is on the recommendations shelf.' },
+        { id: 'c3', hearts: 11, order: 2, parent: null, who: 'SO', anon: true, mins: 25, text: 'Question for the speaker: how do you decide which whistleblower accounts are credible enough to include?' },
+        { id: 'c4', hearts: 6, order: 3, parent: null, who: 'HV', mins: 240, text: 'First time at AOTI. Is the Main Hall the one by the north entrance?' },
+        { id: 'c4a', hearts: 4, parent: 'c4', who: 'RD', mins: 232, text: 'Yes, past the bookshop. Follow the signs for the main stage.' }
+      ]
+    };
+    this.timer = null;
+  }
+  componentWillUnmount() { if (this.timer) clearTimeout(this.timer); if (this.scrollTimer) clearTimeout(this.scrollTimer); if (this.newTimer) clearTimeout(this.newTimer); if (this.popTimer) clearTimeout(this.popTimer); }
+
+  showToast(title) {
+    if (this.timer) clearTimeout(this.timer);
+    this.setState({ toast: title });
+    this.timer = setTimeout(() => this.setState({ toast: null }), 2600);
+  }
+  sheetTop() {
+    setTimeout(() => { const el = document.getElementById('sheet-body'); if (el) el.scrollTop = 0; }, 0);
+  }
+  scrollTop() {
+    setTimeout(() => { const el = document.getElementById('dscroller'); if (el) el.scrollTop = 0; }, 0);
+  }
+  openDetail(id, day) {
+    this.setState({ detail: id, lastDetail: id, day: day || this.state.day, tab: 'agenda', sheet: null, disc: false });
+    this.scrollTop();
+  }
+  openDisc() {
+    this.setState({ disc: true, compose: null });
+    setTimeout(() => { const el = document.getElementById('cscroller'); if (el) el.scrollTop = 0; }, 0);
+  }
+  focusInput() {
+    setTimeout(() => { const el = document.getElementById('disc-input'); if (el && el.focus) el.focus({ preventScroll: true }); }, 400);
+  }
+  postDraft() {
+    const text = (this.state.draft || '').trim();
+    if (!text) return;
+    const id = 'm' + (this.state.seq + 1);
+    const parent = this.state.compose && this.state.compose !== 'new' ? this.state.compose : null;
+    const collapsed = { ...this.state.collapsed };
+    if (parent) delete collapsed[parent];
+    this.setState({
+      posts: [...this.state.posts, { id, parent, who: 'RO', anon: !!this.state.anon, mine: !parent, mins: 0, text }],
+      seq: this.state.seq + 1, draft: '', compose: null, newId: id, collapsed
+    });
+    if (this.newTimer) clearTimeout(this.newTimer);
+    this.newTimer = setTimeout(() => this.setState({ newId: null }), 1700);
+    setTimeout(() => {
+      const el = document.getElementById('cm-' + id);
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 40);
+  }
+
+  renderVals() {
+    const C = {
+      black: '#1D1D1B', shell: '#EAE4DA', lav: '#808BC5', tea: '#245E55', pink: '#EAA7C7',
+      tang: '#ED773C', mustard: '#EAC119', sky: '#9ED6DF', red: '#C63F3E'
+    };
+    // Text on each card colour follows WCAG AA (4.5:1): Teal Seashell 5.9, Red white 5.0, the rest Muted Black 5.2–10.6.
+    // Rules / dividers: always 40% of the text colour (design rules).
+    const rule40 = (fg) => 'rgba(' + [1, 3, 5].map((k) => parseInt(fg.slice(k, k + 2), 16)).join(',') + ',0.4)';
+    const btnOn = (c) => c.fg === C.black ? 'background:' + C.black + ';color:' + C.shell : 'background:' + c.fg + ';color:' + C.black;
+    // Card colour order (design rules): Teal, Tangerine, Sky, Red Passion, Lavender, Mustard, Pink Quartz, Sky
+    const palette = [
+      { bg: C.tea, fg: C.shell }, { bg: C.tang, fg: C.black }, { bg: C.sky, fg: C.black },
+      { bg: C.red, fg: '#FFFFFF' }, { bg: C.lav, fg: C.black }, { bg: C.mustard, fg: C.black },
+      { bg: C.pink, fg: C.black }, { bg: C.sky, fg: C.black }
+    ];
+    const tab = this.state.tab;
+    const day = this.state.day;
+    const ease = 'cubic-bezier(.22,1,.36,1)';
+
+    const DESC1 = 'Examining recent media coverage, congressional hearings, and testimony regarding UAPs and non-human intelligence.';
+    const all = [
+      { id: 't1', day: 'thu', h: 9, m: 0, kind: 'Keynote', title: 'UAPs, Disclosure, and Whistleblowers', speaker: 'Dr. Speaker Name', room: 'Main Hall', desc: DESC1 },
+      { id: 't2', day: 'thu', h: 10, m: 0, n: 5, kind: 'Panel', title: 'UAPs, Disclosure, and Whistleblowers', speaker: 'Panel Discussion · 5 speakers', room: 'Main Hall', desc: 'Five panelists compare what the public record shows with what witnesses report, and ask what disclosure would mean for artists and archivists.' },
+      { id: 't3', day: 'thu', h: 11, m: 15, kind: 'Talk', title: 'Art at the Edge of Experience', speaker: 'Dr. Speaker Name', room: 'Gallery B', desc: 'Session description goes here. Two or three sentences on what the talk covers and why it matters.' },
+      { id: 't4', day: 'thu', h: 13, m: 30, kind: 'Talk', title: 'Visionary Images and Altered States', speaker: 'Dr. Speaker Name', room: 'Gallery B', desc: 'Session description goes here. Two or three sentences on what the talk covers and why it matters.' },
+      { id: 't5', day: 'thu', h: 15, m: 0, kind: 'Workshop', title: 'Reading the Archive', speaker: 'Dr. Speaker Name', room: 'Reading Room', desc: 'Session description goes here. Two or three sentences on what the workshop covers and what attendees will do.' },
+      { id: 't6', day: 'thu', h: 16, m: 30, n: 4, kind: 'Panel', title: 'Closing Conversation', speaker: 'Panel Discussion · 4 speakers', room: 'Main Hall', desc: 'Session description goes here. Two or three sentences on what the panel covers.' },
+      { id: 'f1', day: 'fri', h: 9, m: 30, kind: 'Keynote', title: 'The Impossible in the Archive', speaker: 'Dr. Speaker Name', room: 'Main Hall', desc: 'Session description goes here. Two or three sentences on what the keynote covers.' },
+      { id: 'f2', day: 'fri', h: 11, m: 0, kind: 'Talk', title: 'Experiencers and Their Images', speaker: 'Dr. Speaker Name', room: 'Gallery B', desc: 'Session description goes here. Two or three sentences on what the talk covers.' },
+      { id: 'f3', day: 'fri', h: 14, m: 0, n: 3, kind: 'Panel', title: 'Curating the Unexplained', speaker: 'Panel Discussion · 3 speakers', room: 'Main Hall', desc: 'Session description goes here. Two or three sentences on what the panel covers.' },
+      { id: 'f4', day: 'fri', h: 16, m: 0, kind: 'Workshop', title: 'Drawing What You Saw', speaker: 'Dr. Speaker Name', room: 'Studio', desc: 'Session description goes here. Two or three sentences on what the workshop covers.' },
+      { id: 's1', day: 'sat', h: 10, m: 0, kind: 'Talk', title: 'Sound, Signal, and the Uncanny', speaker: 'Dr. Speaker Name', room: 'Gallery B', desc: 'Session description goes here. Two or three sentences on what the talk covers.' },
+      { id: 's2', day: 'sat', h: 12, m: 0, n: 5, kind: 'Panel', title: 'Where Do We Go From Here?', speaker: 'Panel Discussion · 5 speakers', room: 'Main Hall', desc: 'Session description goes here. Two or three sentences on what the panel covers.' }
+    ];
+    const dayInfo = {
+      thu: { long: 'THURSDAY', short: 'THU' },
+      fri: { long: 'FRIDAY', short: 'FRI' },
+      sat: { long: 'SATURDAY', short: 'SAT' }
+    };
+    const pad = (n) => (n < 10 ? '0' + n : '' + n);
+    const fmt = (h, m) => (h > 12 ? h - 12 : h) + (m ? ':' + pad(m) : '') + (h >= 12 ? 'PM' : 'AM');
+    const photos = ['images/speaker-1.jpg', 'images/speaker-2.jpg', 'images/speaker-3.jpg', 'images/speaker-4.jpg', 'images/speaker-5.jpg', 'images/speaker-6.jpg', 'images/speaker-7.jpg'];
+
+    const list = all.filter((s) => s.day === day);
+    const openIdx = list.findIndex((x) => x.id === this.state.open);
+    const sessions = list.map((s, i) => {
+      const c = palette[i % palette.length];
+      const open = i === openIdx;
+      const prevOpen = i - 1 === openIdx && openIdx > -1;
+      const nextOpen = i + 1 === openIdx;
+      const last = i === list.length - 1;
+      const top = i === 0 ? 0 : (open || prevOpen ? 16 : -22);
+      const n = s.n || 1;
+      const shown = Math.min(n, 4);
+      const avatars = [];
+      for (let k = 0; k < shown; k++) {
+        avatars.push({ src: photos[(i * 2 + k) % photos.length], style: 'background:#3F3E3B;border:2.5px solid ' + c.bg + ';margin-left:' + (k === 0 ? 0 : -12) + 'px;z-index:' + (10 - k) });
+      }
+      return {
+        ...s,
+        open,
+        dayName: dayInfo[s.day].long,
+        time: fmt(s.h, s.m),
+        toggle: () => {
+          this.setState({ open: open ? null : s.id });
+          if (!open) {
+            if (this.scrollTimer) clearTimeout(this.scrollTimer);
+            this.scrollTimer = setTimeout(() => {
+              const el = document.getElementById('card-' + s.id);
+              if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 480);
+          }
+        },
+        cardStyle: 'background:' + c.bg + ';color:' + c.fg + ';margin-top:' + top + 'px;z-index:' + (i + 1),
+        pad: 'height:' + (open || last || nextOpen ? 22 : 44) + 'px',
+        dWrap: 'grid-template-rows:' + (open ? '1fr' : '0fr') + ';transition:grid-template-rows .46s ' + ease,
+        dInner: 'visibility:' + (open ? 'visible' : 'hidden') + ';transition:visibility 0s linear ' + (open ? '0s' : '.46s'),
+        dStep1: 'opacity:' + (open ? 1 : 0) + ';transform:translateY(' + (open ? 0 : -10) + 'px);transition:opacity .3s ease ' + (open ? '.16s' : '0s') + ',transform .5s ' + ease + ' ' + (open ? '.12s' : '0s'),
+        dStep2: 'opacity:' + (open ? 1 : 0) + ';transform:translateY(' + (open ? 0 : -10) + 'px);transition:opacity .3s ease ' + (open ? '.26s' : '0s') + ',transform .5s ' + ease + ' ' + (open ? '.22s' : '0s'),
+        rule: 'border-top:1.5px solid ' + rule40(c.fg),
+        isPanel: n > 1,
+        isSingle: n <= 1,
+        avatars,
+        hasMore: n > shown,
+        more: n - shown,
+        btnStyle: btnOn(c),
+        moreStyle: 'background:' + c.fg + ';color:' + c.bg + ';border:2.5px solid ' + c.bg,
+        seeMap: () => this.setState({ tab: 'map' }),
+        openDetails: () => this.openDetail(s.id)
+      };
+    });
+
+    const days = ['thu', 'fri', 'sat'].map((d) => {
+      const active = d === day;
+      return {
+        ...dayInfo[d],
+        active: active ? 'true' : 'false',
+        pick: () => this.setState({ day: d, open: null }),
+        style: active ? 'background:' + C.mustard + ';color:' + C.black : 'background:transparent;color:' + C.shell + ';box-shadow:inset 0 0 0 1px rgba(234,228,218,0.45)'
+      };
+    });
+
+    // ---------- Session details ----------
+    const ds = all.find((x) => x.id === (this.state.detail || this.state.lastDetail)) || all[0];
+    const dList = all.filter((x) => x.day === ds.day);
+    const di = dList.findIndex((x) => x.id === ds.id);
+    const dc = palette[di % palette.length];
+    const dn = ds.n || 1;
+    const roles = ['Historian of religion, [University]', 'Artist and experiencer', 'Investigative journalist', 'Curator, [Museum]', 'Physicist, [Institute]'];
+    const speakers = [];
+    for (let k = 0; k < dn; k++) {
+      speakers.push({
+        name: 'Dr. Speaker Name',
+        role: roles[k % roles.length],
+        photo: photos[(di * 2 + k) % photos.length],
+        bio: 'Short bio goes here: two or three sentences on who the speaker is, what they study or make, and why they are on this programme.',
+        open: () => { this.setState({ sheet: k, lastSheet: k }); this.sheetTop(); }
+      });
+    }
+    const darker = 'rgba(0,0,0,0.16)';
+    const isLight = dc.fg === C.black;
+    const recTypes = [
+      { type: 'Book', title: 'The Flip', by: 'Jeffrey J. Kripal', meta: 'Speaker’s Book', img: 'images/cover-the-flip.jpg', cover: 'background:#1D1D1B', spine: 'background:transparent' },
+      { type: 'Paper', title: 'Notes on Anomalous Images', by: 'Speaker Name et al.', meta: 'Speaker’s Paper', cover: 'background:' + C.shell + ';color:' + C.black + ';background-image:repeating-linear-gradient(180deg,transparent 0 13px,rgba(29,29,27,0.1) 13px 14px)', spine: 'background:' + dc.bg },
+      { type: 'Book', title: 'The Super Natural', by: 'Whitley Strieber and Jeffrey J. Kripal', meta: 'Recommended', img: 'images/cover-the-super-natural.jpg', cover: 'background:#1D1D1B', spine: 'background:transparent' },
+      { type: 'Video', title: 'In Conversation', by: 'Podcast name', meta: 'Recommended', cover: 'background:#3A3936;color:' + C.shell, spine: 'background:transparent' },
+      { type: 'Book', title: 'Mutants & Mystics', by: 'Jeffrey J. Kripal', meta: 'Speaker’s Book', img: 'images/cover-mutants-and-mystics.jpg', cover: 'background:#1D1D1B', spine: 'background:transparent' },
+      { type: 'Book', title: 'Have a Nice Disclosure!', by: 'Julia Mossbridge, PhD', meta: 'Recommended', img: 'images/cover-have-a-nice-disclosure.jpg', cover: 'background:#1D1D1B', spine: 'background:transparent' },
+      { type: 'Work', title: 'Night Sky Series', by: 'Artist Name', meta: 'Recommended', cover: 'background:' + dc.bg + ';color:' + dc.fg + ';background-image:radial-gradient(circle at 70% 30%,' + darker + ' 0 34px,transparent 35px)', spine: 'background:transparent' },
+      { type: 'Book', title: 'Authors of the Impossible', by: 'Jeffrey J. Kripal', meta: 'Speaker’s Book', img: 'images/cover-authors-of-the-impossible.jpg', cover: 'background:#1D1D1B', spine: 'background:transparent' },
+      { type: 'Book', title: 'The Superhumanities', by: 'Jeffrey J. Kripal', meta: 'Speaker’s Book', img: 'images/cover-the-superhumanities.jpg', cover: 'background:#1D1D1B', spine: 'background:transparent' }
+    ];
+    const recs = recTypes.map((r) => ({ ...r, typeUpper: r.type.toUpperCase(), hasImg: !!r.img, alt: r.img ? r.title + ' by ' + r.by : '', open: (e) => { if (e && e.preventDefault) e.preventDefault(); this.showToast(r.title); } }));
+    const heroes = ['images/hero-art.jpg'];
+    const d = {
+      ...ds,
+      hero: heroes[all.indexOf(ds) % heroes.length],
+      kindUpper: ds.kind.toUpperCase(),
+      dayName: dayInfo[ds.day].long,
+      timeRange: fmt(ds.h, ds.m) + ' – ' + fmt(ds.h + 1, ds.m) + ' · ' + dayInfo[ds.day].long.charAt(0) + dayInfo[ds.day].long.slice(1).toLowerCase(),
+      topStyle: 'background:' + dc.bg + ';color:' + dc.fg,
+      cardStyle: 'background:' + dc.bg + ';color:' + dc.fg,
+      heroStyle: 'background:' + dc.bg + ';background-image:repeating-radial-gradient(circle at 78% 42%,transparent 0 22px,' + darker + ' 22px 23.5px),linear-gradient(180deg,' + darker + ',transparent 70%)',
+      orb: 'background:' + dc.fg,
+      orbCut: 'background:' + dc.bg,
+      horizon: 'background:' + dc.fg,
+      rule: 'border-top:1px solid ' + rule40(dc.fg),
+      btnStyle: btnOn(dc),
+      timeLabel: fmt(ds.h, ds.m) + '-' + fmt(ds.h + 1, ds.m),
+      photoRing: '',
+      isSingle: dn <= 1,
+      isPanel: dn > 1,
+      speakerHeading: dn > 1 ? dn + ' SPEAKERS' : 'SPEAKER',
+      speakers,
+      lead: speakers[0],
+      recs
+    };
+
+    // Speaker sheet
+    const sheetOpen = this.state.sheet !== null && this.state.sheet !== undefined && !!this.state.detail;
+    const sIdx = sheetOpen ? this.state.sheet : Math.min(this.state.lastSheet || 0, speakers.length - 1);
+    const sp = speakers[sIdx];
+    const sheet = sp ? {
+      ...sp,
+      multi: dn > 1,
+      pos: (sIdx + 1) + ' of ' + dn,
+      style: 'background:#3A3936;color:' + C.shell,
+      rule: 'border-top:1px solid rgba(234,228,218,0.4)',
+      prev: () => { const k = (sIdx - 1 + dn) % dn; this.setState({ sheet: k, lastSheet: k }); this.sheetTop(); },
+      next: () => { const k = (sIdx + 1) % dn; this.setState({ sheet: k, lastSheet: k }); this.sheetTop(); }
+    } : {};
+
+    // ---------- Discussion ----------
+    // Initial circles: each participant gets their own pair from the theme. Only pairs that pass WCAG AA (4.5:1);
+    // Mustard only with Muted Black (Teal on Mustard is 4.3:1, large text only). RO keeps Sky with black, as on the schedule. See design-system/rules.md.
+    const PAIRS = {
+      tealShell: { bg: C.tea, fg: C.shell }, tealSky: { bg: C.tea, fg: C.sky }, skyTeal: { bg: C.sky, fg: C.tea },
+      shellTeal: { bg: C.shell, fg: C.tea }, tangBlack: { bg: C.tang, fg: C.black }, skyBlack: { bg: C.sky, fg: C.black },
+      redWhite: { bg: C.red, fg: '#FFFFFF' }, lavBlack: { bg: C.lav, fg: C.black }, pinkBlack: { bg: C.pink, fg: C.black },
+      blackTang: { bg: C.black, fg: C.tang }, mustBlack: { bg: C.mustard, fg: C.black }, blackMust: { bg: C.black, fg: C.mustard }, blackPink: { bg: C.black, fg: C.pink }, blackLav: { bg: C.black, fg: C.lav }
+    };
+    const WHO = {
+      RO: 'skyBlack', JM: 'tealSky', DS: 'redWhite', AK: 'pinkBlack', LT: 'blackTang', PR: 'skyTeal',
+      MB: 'lavBlack', EN: 'shellTeal', SO: 'tangBlack', HV: 'blackPink', RD: 'mustBlack', CW: 'blackLav'
+    };
+    // ---- AnonAvatar (ported from Chris's AnonAvatar.tsx): deterministic Bauhaus / cosmos avatars ----
+    // Seed = userId::threadId so one person stays consistent inside a thread but can't be linked across threads.
+    // Full palette in the same order as AnonAvatar.tsx, Mustard included (Chris, Dec 5).
+    const AV_COLORS = [C.black, C.shell, C.lav, C.tea, C.mustard, C.pink, C.tang, C.sky, C.red];
+    const hash = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+    const seeded = (seed) => { let a = hash(seed); return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+    // Name words: cosmos (Chris's list) + comics + art, mixed so no one theme dominates.
+    const COSMIC = ['comet', 'nebula', 'quasar', 'pulsar', 'nova', 'meteor', 'aurora', 'eclipse', 'orbit', 'galaxy', 'asteroid', 'moon', 'satellite', 'stardust', 'zenith', 'cosmo', 'rocket', 'saturn', 'lunar', 'photon', 'vortex', 'starling', 'supernova', 'constellation',
+      'sidekick', 'inker', 'panel', 'splash page', 'halftone', 'caption', 'cameo', 'mutant', 'mystic', 'crossover', 'origin story', 'speech bubble', 'cliffhanger', 'penciller', 'colorist', 'zine',
+      'easel', 'canvas', 'collage', 'fresco', 'mosaic', 'palette', 'sketchbook', 'stencil', 'mural', 'woodcut', 'gouache', 'muse', 'linocut', 'charcoal', 'watercolor', 'sculptor', 'brushstroke', 'vanishing point'];
+    const anonName = (seed) => 'Anonymous ' + COSMIC[hash(seed + '#name') % COSMIC.length];
+    const anonAvatar = (seed, uid) => {
+      const r = seeded(seed);
+      const pick = (ex) => { const pool = AV_COLORS.filter((c) => ex.indexOf(c) < 0); return pool[Math.floor(r() * pool.length)]; };
+      const bg = pick([]); const a = pick([bg]); const b = pick([bg, a]); const c = pick([bg, a, b]);
+      const rot = Math.floor(r() * 4) * 90; const layout = Math.floor(r() * 6);
+      const pid = 'aa' + uid + hash(seed).toString(36);
+      const o = { bg, a, b, c, rot: 'rotate(' + rot + ' 20 20)', pid, dots: 'url(#' + pid + ')' };
+      for (let k = 0; k < 6; k++) o['l' + k] = k === layout;
+      return o;
+    };
+    const threadOf = (p) => { let q = p; while (q && q.parent) q = posts.find((x) => x.id === q.parent); return q ? q.id : p.id; };
+    const seedOf = (p) => p.who + '::' + threadOf(p);
+    const pairCss = (k) => { const a = PAIRS[k]; return 'background:' + a.bg + ';color:' + a.fg; };
+    const avCss = (ini) => { const a = PAIRS[WHO[ini] || 'tealShell']; return 'background:' + a.bg + ';color:' + a.fg; };
+    const posts = this.state.posts;
+    const kidsOf = {};
+    posts.forEach((p) => { const k = p.parent || '_root'; (kidsOf[k] = kidsOf[k] || []).push(p); });
+    const byOrder = (a, b) => (a.mine !== b.mine ? (a.mine ? -1 : 1) : (a.order || 0) - (b.order || 0));
+    const byTime = (a, b) => b.mins - a.mins;
+    const countDesc = (id) => (kidsOf[id] || []).reduce((n, k) => n + 1 + countDesc(k.id), 0);
+    const ago = (m) => (m < 1 ? '• Just now' : m < 60 ? '• ' + m + 'm' : '• ' + Math.floor(m / 60) + 'h');
+    const STEP = 18;
+    const openCompose = (target) => { this.setState({ compose: target, draft: '' }); this.focusInput(); };
+    const threads = (kidsOf._root || []).slice().sort(byOrder).map((top) => {
+      const rows = [];
+      const walk = (p, depth) => {
+        const nKids = countDesc(p.id);
+        const collapsed = !!this.state.collapsed[p.id];
+        const guides = [];
+        for (let L = 0; L < depth; L++) guides.push({ style: 'left:' + (16 + L * STEP) + 'px' });
+        rows.push({
+          id: p.id,
+          ini: p.who,
+          avLabel: p.anon ? anonName(seedOf(p)) : (p.speaker ? 'Speaker' : 'Participant'),
+          avStyle: p.anon ? '' : avCss(p.who),
+          isAnon: !!p.anon,
+          notAnon: !p.anon,
+          av: p.anon ? anonAvatar(seedOf(p), p.id) : {},
+          anonName: p.anon ? anonName(seedOf(p)) : '',
+          speaker: !!p.speaker,
+          ago: ago(p.mins),
+          text: p.text,
+          cls: this.state.newId === p.id && depth > 0 ? 'newpost' : '',
+          rowStyle: 'padding-left:' + (16 + depth * STEP) + 'px',
+          guides,
+          open: !collapsed,
+          collapsed,
+          expanded: collapsed ? 'false' : 'true',
+          hiddenLabel: nKids ? '+' + (nKids + 1) + ' hidden' : 'hidden',
+          toggle: () => this.setState({ collapsed: { ...this.state.collapsed, [p.id]: !collapsed } }),
+          reply: () => openCompose(p.id),
+          hearts: (p.hearts || 0) + (this.state.hearted[p.id] ? 1 : 0),
+          hearted: this.state.hearted[p.id] ? 'true' : 'false',
+          heartFill: this.state.hearted[p.id] ? 'currentColor' : 'none',
+          heartStyle: this.state.hearted[p.id] ? 'color:#EAA7C7' : 'color:#CFC9BE',
+          heartCls: this.state.popId === p.id ? 'heartpop' : '',
+          heart: () => {
+            const on = !this.state.hearted[p.id];
+            this.setState({ hearted: { ...this.state.hearted, [p.id]: on }, popId: on ? p.id : null });
+            if (this.popTimer) clearTimeout(this.popTimer);
+            this.popTimer = setTimeout(() => this.setState({ popId: null }), 400);
+          }
+        });
+        if (!collapsed) (kidsOf[p.id] || []).slice().sort(byTime).forEach((k) => walk(k, depth + 1));
+      };
+      walk(top, 0);
+      return { id: top.id, rows, cls: this.state.newId === top.id ? 'newthread' : '' };
+    });
+    const compose = this.state.compose;
+    const cOpen = !!compose && !!this.state.disc;
+    const target = compose && compose !== 'new' ? posts.find((p) => p.id === compose) : null;
+    const myThread = target ? threadOf(target) : 'm' + (this.state.seq + 1);
+    const draftOk = !!(this.state.draft || '').trim();
+    const draft = this.state.draft || '';
+    const caps = this.state.caps || draft === '' || /[.!?]\s$/.test(draft);
+    const type = (ch) => this.setState({ draft: (this.state.draft || '') + ch, caps: false });
+    const txt = (l, extra) => ({ label: caps ? l.toUpperCase() : l, isText: true, press: () => type(caps ? l.toUpperCase() : l), style: 'width:33px;background:#575653;' + (extra || '') });
+    const kb = {
+      shiftFill: caps ? 'currentColor' : 'none',
+      rows: [
+        { style: '', keys: 'qwertyuiop'.split('').map((l) => txt(l)) },
+        { style: '', keys: 'asdfghjkl'.split('').map((l) => txt(l)) },
+        { style: '', keys: [
+          { isShift: true, press: () => this.setState({ caps: !caps }), style: 'width:44px;margin-right:6px;background:' + (caps ? '#EAE4DA;color:#1D1D1B' : '#3F3E3B') },
+          ...'zxcvbnm'.split('').map((l) => txt(l)),
+          { isBack: true, press: () => this.setState({ draft: draft.slice(0, -1) }), style: 'width:44px;margin-left:6px;background:#3F3E3B' }
+        ] },
+        { style: '', keys: [
+          { label: '123', isText: true, press: () => {}, style: 'width:88px;font-size:16px;background:#3F3E3B' },
+          { label: '', isText: true, press: () => type(' '), style: 'flex:1;background:#575653' },
+          { isReturn: true, press: () => type('\n'), style: 'width:88px;background:#3F3E3B' }
+        ] }
+      ]
+    };
+    const disc = {
+      threads,
+      countLabel: posts.length + ' comments · 38 people here',
+      newThread: () => openCompose('new'),
+      cWrap: 'visibility:' + (cOpen ? 'visible' : 'hidden'),
+      cDelay: cOpen ? '0s' : '.38s',
+      cDim: 'opacity:' + (cOpen ? 1 : 0),
+      cMove: 'transform:translateY(' + (cOpen ? '0' : '100%') + ')',
+      close: () => this.setState({ compose: null }),
+      dialogLabel: target ? 'Write a reply' : 'Start a new thread',
+      replying: !!target,
+      replyIni: target ? target.who : '',
+      replyAv: target && !target.anon ? avCss(target.who) : '',
+      replyAnon: !!(target && target.anon),
+      replyNamed: !(target && target.anon),
+      replyAvatar: target && target.anon ? anonAvatar(seedOf(target), 'r') : {},
+      anon: !!this.state.anon,
+      anonChecked: this.state.anon ? 'true' : 'false',
+      toggleAnon: () => this.setState({ anon: !this.state.anon }),
+      anonBox: this.state.anon ? 'background:#FFFFFF' : 'box-shadow:inset 0 0 0 1px #EAE4DA',
+      myAvatar: anonAvatar('RO::' + myThread, 'me'),
+      myAnonName: anonName('RO::' + myThread),
+      contextLead: target ? 'Replying to' : 'New thread on',
+      contextText: target ? target.text : ds.title,
+      draft,
+      placeholder: target ? 'Join the conversation' : 'What do you want to talk about?',
+      onDraft: (e) => this.setState({ draft: e && e.target ? e.target.value : '', caps: false }),
+      send: () => this.postDraft(),
+      sendDisabled: draftOk ? 'false' : 'true',
+      sendStyle: draftOk ? 'background:#FFFFFF;color:#1D1D1B' : 'background:rgba(234,228,218,0.12);color:rgba(234,228,218,0.4);cursor:default',
+      attachPhoto: () => this.showToast('Photo library'),
+      attachCamera: () => this.showToast('Camera'),
+      textStyle: () => this.showToast('Text formatting')
+    };
+    const discOpen = !!this.state.disc && !!this.state.detail;
+
+    const mkTab = (k) => ({
+      current: tab === k ? 'page' : 'false',
+      go: () => this.setState(k === 'agenda' && tab === 'agenda' ? { detail: null, sheet: null } : { tab: k, sheet: null }),
+      style: tab === k ? 'color:' + C.mustard : 'color:#9C988F'
+    });
+    const tabNames = { speakers: 'Speakers', map: 'Map', saved: 'My Schedule' };
+    const saved = !!this.state.saved[ds.id];
+
+    return {
+      showAgenda: tab === 'agenda',
+      hasDetail: !!(this.state.detail || this.state.lastDetail),
+      // Covered layers are hidden once the push finishes, so no edge of them can show through the rounded screen clip.
+      agendaLayer: 'transform:translateX(' + (this.state.detail ? '-30%' : '0') + ');visibility:' + (this.state.detail ? 'hidden' : 'visible') + ';transition:transform .42s cubic-bezier(.22,1,.36,1),visibility 0s linear ' + (this.state.detail ? '.42s' : '0s'),
+      disc,
+      kb,
+      discLayer: 'transform:translateX(' + (discOpen ? '0' : '100%') + ');visibility:' + (discOpen ? 'visible' : 'hidden'),
+      discDelay: discOpen ? '0s' : '.42s',
+      detailDim: 'opacity:' + (discOpen ? 0.45 : 0),
+      discBack: () => this.setState({ disc: false, compose: null }),
+      jumpDisc: () => { this.openDetail('t1', 'thu'); this.openDisc(); },
+      dimStyle: 'opacity:' + (this.state.detail ? 0.45 : 0),
+      detailLayer: 'transform:translateX(' + (this.state.detail ? (discOpen ? '-30%' : '0') : '100%') + ');visibility:' + (this.state.detail && !discOpen ? 'visible' : 'hidden'),
+      detailDelay: this.state.detail && !discOpen ? '0s' : '.42s',
+      showPlaceholder: tab !== 'agenda',
+      joinDiscussion: () => this.openDisc(),
+      tabName: tabNames[tab] || '',
+      days,
+      sessions,
+      d,
+      sheet,
+      sheetWrap: 'visibility:' + (sheetOpen ? 'visible' : 'hidden'),
+      sheetDelay: sheetOpen ? '0s' : '.42s',
+      sheetDim: 'opacity:' + (sheetOpen ? 1 : 0),
+      sheetMove: 'transform:translateY(' + (sheetOpen ? '0' : '100%') + ')',
+      closeSheet: () => this.setState({ sheet: null }),
+      goBack: () => this.setState({ detail: null, sheet: null, disc: false }),
+      seeMap: () => this.setState({ tab: 'map' }),
+      playTrailer: () => this.showToast('Video'),
+      toggleSaved: () => this.setState({ saved: { ...this.state.saved, [ds.id]: !saved } }),
+      savedLabel: saved ? 'Saved' : 'Add to schedule',
+      savedFill: saved ? 'currentColor' : 'none',
+      savedPressed: saved ? 'true' : 'false',
+      jumpSingle: () => this.openDetail('t1', 'thu'),
+      jumpPanel: () => this.openDetail('t2', 'thu'),
+      tabs: { agenda: mkTab('agenda'), speakers: mkTab('speakers'), map: mkTab('map'), saved: mkTab('saved') },
+      hasToast: !!this.state.toast,
+      toastTitle: this.state.toast || ''
+    };
+  }
+}
+
+
+// ---- Standalone/mobile patches ----
+(function () {
+  // iOS only opens the keyboard when focus happens inside the tap itself.
+  // Focus a proxy field right away, then hand focus to the real box once the sheet is visible.
+  Component.prototype.focusInput = function () {
+    var proxy = document.getElementById('focus-proxy');
+    if (proxy) proxy.focus({ preventScroll: true });
+    setTimeout(function () {
+      var el = document.getElementById('disc-input');
+      if (el && el.focus) el.focus({ preventScroll: true });
+    }, 60);
+  };
+  var didUpdate = Component.prototype.componentDidUpdate;
+  Component.prototype.componentDidUpdate = function (pp, ps) {
+    if (didUpdate) didUpdate.apply(this, arguments);
+    var a = document.activeElement;
+    if (!this.state.compose && a && (a.id === 'disc-input' || a.id === 'focus-proxy')) a.blur();
+  };
+})();
+dcMount(Component, document.getElementById('app'));
+
+</script>
+<script>
+// Keep the app sized to the visible area when the on-screen keyboard is up (iOS Safari doesn't resize the page).
+(function () {
+  var vv = window.visualViewport, app = document.getElementById('app');
+  if (!vv || !app) return;
+  function fit() {
+    var kbUp = window.innerHeight - vv.height > 120;
+    app.style.height = kbUp ? vv.height + 'px' : '';
+    app.style.top = kbUp ? vv.offsetTop + 'px' : '';
+    if (!kbUp) window.scrollTo(0, 0);
+  }
+  vv.addEventListener('resize', fit);
+  vv.addEventListener('scroll', fit);
+})();
+</script>
+</body>
+</html>
